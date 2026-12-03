@@ -102,7 +102,7 @@ def get_dealerships(request, state='All'):
 
 def get_dealer_details(request, dealer_id):
     try:
-        return JsonResponse({'status': 200, 'dealer': get_request('/fetchDealer/' + str(dealer_id))})
+        return JsonResponse({'status': 200, 'dealer': [get_request('/fetchDealer/' + str(dealer_id))]})
     except requests.RequestException:
         return JsonResponse({'status': 503, 'message': 'Dealership service unavailable'}, status=503)
 
