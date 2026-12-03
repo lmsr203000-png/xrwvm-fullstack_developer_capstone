@@ -63,3 +63,28 @@ def login_user(request):
 # Create a `add_review` view to submit a review
 # def add_review(request):
 # ...
+
+
+from django.contrib.auth import logout
+from django.contrib.auth.models import User
+from django.views.decorators.http import require_POST
+
+@require_POST
+def registration(request):
+    try:
+        data = json.loads(request.body)
+        username = data["userName"].strip()
+        password = data["password"]
+        if not username or not password:
+            return JsonResponse({"error": "Username and password are required"}, status=400)
+        if User.objects.filter(username=username).exists():
+            return JsonResponse({"userName": username, "error": "Already Registered"})
+        user = User.objects.create_user(username=username, password=password, first_name=data.get("firstName", ""), last_name=data.get("lastName", ""), email=data.get("email", ""))
+        login(request, user)
+        return JsonResponse({"userName": username, "status": "Authenticated"})
+    except (KeyError, ValueError, TypeError):
+        return JsonResponse({"error": "Invalid request"}, status=400)
+
+def logout_request(request):
+    logout(request)
+    return JsonResponse({"userName": ""})
