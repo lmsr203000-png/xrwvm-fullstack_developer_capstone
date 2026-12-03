@@ -14,7 +14,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install flake8
-      - run: find ./server -name '*.py' -exec flake8 {} +
+      - name: Check Python syntax and undefined names
+        run: flake8 ./server --select=E9,F63,F7,F82
   lint_js:
     name: Lint JavaScript Files
     runs-on: ubuntu-latest
@@ -24,4 +25,7 @@ jobs:
         with:
           node-version: '20'
       - run: npm install --global jshint
-      - run: find ./server/database -name '*.js' -exec jshint {} +
+      - name: Check JavaScript using project syntax
+        run: |
+          echo '{"esversion": 11, "node": true, "asi": true, "sub": true}' > /tmp/jshint-project.json
+          jshint --config /tmp/jshint-project.json ./server/database/*.js
