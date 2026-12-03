@@ -136,3 +136,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATICFILES_DIRS = []
 
+
+TEMPLATES[0]['DIRS'] = [os.path.join(BASE_DIR, 'frontend/static')]
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'frontend/static')]
