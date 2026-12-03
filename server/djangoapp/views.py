@@ -130,3 +130,9 @@ def add_review(request):
         return JsonResponse({'status': 400, 'message': 'Invalid review'}, status=400)
     except requests.RequestException:
         return JsonResponse({'status': 503, 'message': 'Review service unavailable'}, status=503)
+
+
+def get_cars(request):
+    from .models import CarModel
+    cars = [{'CarMake': car.car_make.name, 'CarModel': car.name} for car in CarModel.objects.select_related('car_make').all()]
+    return JsonResponse({'CarModels': cars})
