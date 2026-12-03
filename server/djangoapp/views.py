@@ -88,3 +88,45 @@ def registration(request):
 def logout_request(request):
     logout(request)
     return JsonResponse({"userName": ""})
+
+from .restapis import get_request, analyze_review_sentiments, post_review
+from urllib.parse import quote
+import requests
+
+def get_dealerships(request, state='All'):
+    endpoint = '/fetchDealers' if state == 'All' else '/fetchDealers/' + quote(state, safe='')
+    try:
+        return JsonResponse({'status': 200, 'dealers': get_request(endpoint)})
+    except requests.RequestException:
+        return JsonResponse({'status': 503, 'message': 'Dealership service unavailable'}, status=503)
+
+def get_dealer_details(request, dealer_id):
+    try:
+        return JsonResponse({'status': 200, 'dealer': get_request('/fetchDealer/' + str(dealer_id))})
+    except requests.RequestException:
+        return JsonResponse({'status': 503, 'message': 'Dealership service unavailable'}, status=503)
+
+def get_dealer_reviews(request, dealer_id):
+    try:
+        reviews = get_request('/fetchReviews/dealer/' + str(dealer_id))
+        for review in reviews:
+            try:
+                review['sentiment'] = analyze_review_sentiments(review.get('review', '')).get('sentiment')
+            except requests.RequestException:
+                review['sentiment'] = None
+        return JsonResponse({'status': 200, 'reviews': reviews})
+    except requests.RequestException:
+        return JsonResponse({'status': 503, 'message': 'Review service unavailable'}, status=503)
+
+@require_POST
+def add_review(request):
+    if request.user.is_anonymous:
+        return JsonResponse({'status': 403, 'message': 'Unauthorized'}, status=403)
+    try:
+        data = json.loads(request.body)
+        post_review(data)
+        return JsonResponse({'status': 200})
+    except (ValueError, TypeError):
+        return JsonResponse({'status': 400, 'message': 'Invalid review'}, status=400)
+    except requests.RequestException:
+        return JsonResponse({'status': 503, 'message': 'Review service unavailable'}, status=503)
