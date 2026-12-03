@@ -35,3 +35,9 @@ urlpatterns += [
     path('register/', ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))),
     path('login/', ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))),
 ]
+
+urlpatterns += [
+    path('dealers/', TemplateView.as_view(template_name='index.html')),
+    path('dealer/<int:dealer_id>', ensure_csrf_cookie(TemplateView.as_view(template_name='index.html'))),
+    path('postreview/<int:dealer_id>', ensure_csrf_cookie(TemplateView.as_view(template_name='index.html'))),
+]
