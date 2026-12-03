@@ -51,7 +51,7 @@ const PostReview = () => {
     const res = await fetch(review_url, {
       method: "POST",
       headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "application/json", "X-CSRFToken": decodeURIComponent((document.cookie.split("; ").find(row => row.startsWith("csrftoken=")) || "=").split("=")[1]),
       },
       body: jsoninput,
   });
