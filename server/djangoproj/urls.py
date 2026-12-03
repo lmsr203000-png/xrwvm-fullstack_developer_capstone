@@ -29,3 +29,9 @@ urlpatterns += [
     path("about/", TemplateView.as_view(template_name="About.html")),
     path("contact/", TemplateView.as_view(template_name="Contact.html")),
 ]
+
+from django.views.decorators.csrf import ensure_csrf_cookie
+urlpatterns += [
+    path('register/', ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))),
+    path('login/', ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))),
+]
